@@ -21,7 +21,7 @@ export default function Contact() {
       {/* Ghost text */}
       <div className="absolute top-0 left-0 right-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
         <span className="bg-text" style={{ fontSize: 'clamp(100px, 18vw, 280px)', paddingLeft: 'clamp(16px, 4vw, 60px)' }}>
-          CONTACT
+          /CONTACT
         </span>
       </div>
 
