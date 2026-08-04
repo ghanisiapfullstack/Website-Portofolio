@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { profile } from '../data/profile.js';
+import { t } from '../utils/animation.js';
 
 export default function Contact() {
   const headingRef = useRef(null);
@@ -30,7 +31,7 @@ export default function Contact() {
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5 }}
+            transition={t.label}
             className="section-label"
             style={{ marginBottom: 20 }}
           >
@@ -40,7 +41,7 @@ export default function Contact() {
             id="contact-heading"
             initial={{ opacity: 0, y: 20 }}
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+            transition={{ ...t.slow, delay: 0.08 }}
             className="section-heading"
             style={{ maxWidth: 820, margin: '0 auto 24px' }}
           >
@@ -49,7 +50,7 @@ export default function Contact() {
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.16 }}
+            transition={{ ...t.slow, delay: 0.16 }}
             style={{
               fontFamily: 'var(--font-body)',
               fontSize: 17,
@@ -68,7 +69,7 @@ export default function Contact() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={headingInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.24 }}
+          transition={{ ...t.slow, delay: 0.24 }}
           style={{
             maxWidth: 600,
             margin: '0 auto',

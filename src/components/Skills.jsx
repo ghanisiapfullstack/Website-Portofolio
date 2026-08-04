@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { t, DUR, EASE } from '../utils/animation.js';
 
 // Fan cards — primary stack
 const FAN_SKILLS = [
@@ -95,7 +96,7 @@ export default function Skills() {
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5 }}
+            transition={t.label}
             className="section-label"
             style={{ marginBottom: 16 }}
           >
@@ -105,7 +106,7 @@ export default function Skills() {
             id="skills-heading"
             initial={{ opacity: 0, y: 20 }}
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+            transition={{ ...t.slow, delay: 0.08 }}
             className="section-heading"
             style={{ maxWidth: 720, margin: '0 auto 18px' }}
           >
@@ -114,7 +115,7 @@ export default function Skills() {
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.16 }}
+            transition={{ ...t.slow, delay: 0.16 }}
             style={{
               fontFamily: 'var(--font-body)',
               fontSize: 16,
@@ -133,7 +134,7 @@ export default function Skills() {
           ref={fanRef}
           initial={{ opacity: 0, y: 32 }}
           animate={fanInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+          transition={{ ...t.base, delay: 0.1 }}
           style={{
             display: 'flex',
             justifyContent: 'center',
@@ -203,7 +204,7 @@ function FanCard({ skill, index, rotate, translateY, marginLeft, delay, inView }
     <motion.div
       initial={{ opacity: 0, y: 40, rotate: 0 }}
       animate={inView ? { opacity: 1, y: translateY, rotate: hovered ? 0 : rotate } : {}}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay }}
+      transition={{ duration: DUR.base, ease: EASE, delay }}
       style={{
         position: 'relative',
         transformOrigin: 'bottom center',
@@ -217,7 +218,7 @@ function FanCard({ skill, index, rotate, translateY, marginLeft, delay, inView }
       <motion.div
         initial={false}
         animate={{ opacity: hovered ? 1 : 0, y: hovered ? 0 : 6 }}
-        transition={{ duration: 0.18 }}
+        transition={t.fast}
         style={{
           position: 'absolute',
           bottom: 'calc(100% + 12px)',
@@ -257,7 +258,7 @@ function FanCard({ skill, index, rotate, translateY, marginLeft, delay, inView }
             ? '0 24px 48px rgba(17,17,17,0.18)'
             : '0 8px 24px rgba(17,17,17,0.12), -4px 4px 12px rgba(17,17,17,0.08)',
         }}
-        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        transition={t.fast}
         style={{
           width: 'clamp(72px, 10vw, 110px)',
           height: 'clamp(72px, 10vw, 110px)',

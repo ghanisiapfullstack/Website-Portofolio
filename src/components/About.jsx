@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { profile } from '../data/profile.js';
+import { t } from '../utils/animation.js';
 
 export default function About() {
   const headingRef = useRef(null);
@@ -38,17 +39,17 @@ export default function About() {
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5 }}
+            transition={t.label}
             className="section-label"
             style={{ marginBottom: 16 }}
           >
-            About Me
+            About
           </motion.p>
           <motion.h2
             id="about-heading"
             initial={{ opacity: 0, y: 20 }}
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+            transition={{ ...t.slow, delay: 0.08 }}
             className="section-heading"
             style={{ maxWidth: 800 }}
           >
@@ -56,7 +57,7 @@ export default function About() {
           </motion.h2>
         </div>
 
-        {/* Two-column layout — text left, cards right */}
+        {/* Two-column layout */}
         <div
           ref={contentRef}
           style={{
@@ -70,7 +71,7 @@ export default function About() {
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             animate={contentInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            transition={t.base}
             style={{ display: 'flex', flexDirection: 'column', gap: 24 }}
           >
             <p style={{
@@ -98,7 +99,7 @@ export default function About() {
                     key={h}
                     initial={{ opacity: 0, x: -12 }}
                     animate={contentInView ? { opacity: 1, x: 0 } : {}}
-                    transition={{ duration: 0.4, delay: 0.2 + i * 0.06 }}
+                    transition={t.stagger(i, 0.2)}
                     style={{ display: 'flex', alignItems: 'center', gap: 14 }}
                   >
                     <span
@@ -126,7 +127,7 @@ export default function About() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={contentInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: 0.6 }}
+              transition={{ ...t.base, delay: 0.5 }}
             >
               <a href={`mailto:${profile.email}`} className="btn-primary" style={{ width: 'fit-content' }}>
                 Get in Touch →
@@ -138,22 +139,22 @@ export default function About() {
           <motion.div
             initial={{ opacity: 0, x: 24 }}
             animate={contentInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+            transition={{ ...t.base, delay: 0.1 }}
             style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
           >
             {/* Stats grid */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               {[
                 { value: 'BINUS', label: 'University' },
-                { value: '3.10', label: 'GPA / 4.00' },
-                { value: 'Sem 4', label: 'Current Semester' },
+                { value: '3.19', label: 'GPA / 4.00' },
+                { value: 'Sem 5', label: 'Current Semester' },
                 { value: '5+', label: 'Projects Built' },
               ].map((stat, i) => (
                 <motion.div
                   key={stat.label}
                   initial={{ opacity: 0, y: 12 }}
                   animate={contentInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.4, delay: 0.15 + i * 0.07 }}
+                  transition={t.stagger(i, 0.15)}
                   style={{
                     background: 'var(--color-bg)',
                     border: '1px solid var(--color-border)',
@@ -163,11 +164,9 @@ export default function About() {
                 >
                   <p style={{
                     fontFamily: 'var(--font-heading)',
-                    fontSize: 26,
-                    fontWeight: 800,
+                    fontSize: 26, fontWeight: 800,
                     color: 'var(--color-primary)',
-                    lineHeight: 1,
-                    marginBottom: 5,
+                    lineHeight: 1, marginBottom: 5,
                     letterSpacing: '-0.02em',
                   }}>
                     {stat.value}
@@ -186,7 +185,7 @@ export default function About() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={contentInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: 0.45 }}
+              transition={{ ...t.base, delay: 0.4 }}
               style={{
                 background: 'var(--color-bg)',
                 border: '1px solid var(--color-border)',

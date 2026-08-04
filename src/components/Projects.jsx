@@ -1,6 +1,7 @@
-import { useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { projects } from '../data/projects.js';
+import { t } from '../utils/animation.js';
 
 export default function Projects() {
   const headingRef = useRef(null);
@@ -75,7 +76,7 @@ export default function Projects() {
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5 }}
+            transition={t.label}
             className="section-label"
             style={{ marginBottom: 16 }}
           >
@@ -85,7 +86,7 @@ export default function Projects() {
             id="projects-heading"
             initial={{ opacity: 0, y: 20 }}
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+            transition={{ ...t.slow, delay: 0.08 }}
             className="section-heading"
             style={{ maxWidth: 720, marginBottom: 18 }}
           >
@@ -94,7 +95,7 @@ export default function Projects() {
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.16 }}
+            transition={{ ...t.slow, delay: 0.16 }}
             style={{
               fontFamily: 'var(--font-body)',
               fontSize: 16,
@@ -269,7 +270,7 @@ function AccordionItem({ project, index, isOpen, onToggle }) {
       ref={ref}
       initial={{ opacity: 0, y: 16 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: index * 0.06 }}
+      transition={t.stagger(index, 0)}
     >
       {/* Divider top */}
       <div style={{ height: 1, background: 'var(--color-divider)' }} />
@@ -281,7 +282,7 @@ function AccordionItem({ project, index, isOpen, onToggle }) {
             initial={{ opacity: 0, scaleY: 0.96, originY: 0 }}
             animate={{ opacity: 1, scaleY: 1 }}
             exit={{ opacity: 0, scaleY: 0.96 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            transition={t.fast}
             style={{
               background: 'var(--color-primary)',
               borderRadius: 20,
@@ -399,7 +400,7 @@ function AccordionItem({ project, index, isOpen, onToggle }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ ...t.fast, duration: 0.2 }}
             onClick={onToggle}
             style={{
               width: '100%',
