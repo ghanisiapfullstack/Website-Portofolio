@@ -2,6 +2,7 @@ import { useRef, useState, useCallback } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { projects } from '../data/projects.js';
 import { t } from '../utils/animation.js';
+import { useWindowSize } from '../hooks/useWindowSize.js';
 
 export default function Projects() {
   const headingRef = useRef(null);
@@ -128,7 +129,7 @@ export default function Projects() {
   );
 }
 
-function Slideshow({ images, title }) {
+function Slideshow({ images, title, isMobile }) {
   const [current, setCurrent] = useState(0);
 
   const prev = (e) => {
@@ -153,7 +154,7 @@ function Slideshow({ images, title }) {
         WebkitBackdropFilter: 'blur(16px)',
         border: '1px solid rgba(255,255,255,0.18)',
         boxShadow: '0 8px 32px rgba(0,0,0,0.28)',
-        aspectRatio: '16/10',
+        aspectRatio: isMobile ? '4/3' : '16/10',
       }}
     >
       {/* Images */}
@@ -264,6 +265,7 @@ function Slideshow({ images, title }) {
 function AccordionItem({ project, index, isOpen, onToggle }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-60px' });
+  const { isMobile } = useWindowSize();
 
   return (
     <motion.div
@@ -285,8 +287,8 @@ function AccordionItem({ project, index, isOpen, onToggle }) {
             transition={t.fast}
             style={{
               background: 'var(--color-primary)',
-              borderRadius: 20,
-              padding: 'clamp(24px, 4vw, 36px)',
+              borderRadius: isMobile ? 16 : 20,
+              padding: isMobile ? '20px 16px' : 'clamp(24px, 4vw, 36px)',
               margin: '10px 0',
             }}
           >
@@ -317,18 +319,18 @@ function AccordionItem({ project, index, isOpen, onToggle }) {
               </button>
             </div>
 
-            {/* Two-column layout: info left, slideshow right */}
+            {/* Two-column layout: info left, slideshow right — stacks on mobile */}
             <div style={{
               display: 'grid',
-              gridTemplateColumns: project.images?.length > 0 ? '1fr clamp(200px, 40%, 460px)' : '1fr',
-              gap: 'clamp(20px, 4vw, 40px)',
+              gridTemplateColumns: (!isMobile && project.images?.length > 0) ? '1fr clamp(200px, 40%, 460px)' : '1fr',
+              gap: isMobile ? 20 : 'clamp(20px, 4vw, 40px)',
               alignItems: 'start',
             }}>
               {/* Left — content */}
               <div>
                 <h3 style={{
                   fontFamily: 'var(--font-heading)',
-                  fontSize: 'clamp(22px, 3.5vw, 38px)',
+                  fontSize: isMobile ? 'clamp(20px, 6vw, 28px)' : 'clamp(22px, 3.5vw, 38px)',
                   fontWeight: 800,
                   color: '#FFFFFF',
                   lineHeight: 1.1,
@@ -390,7 +392,7 @@ function AccordionItem({ project, index, isOpen, onToggle }) {
 
               {/* Right — glass slideshow */}
               {project.images?.length > 0 && (
-                <Slideshow images={project.images} title={project.title} />
+                <Slideshow images={project.images} title={project.title} isMobile={isMobile} />
               )}
             </div>
           </motion.div>
