@@ -1,228 +1,213 @@
-import { useCallback, useState } from 'react';
-import {
-  Github,
-  ArrowUpRight,
-  Figma,
-  Image as ImageIcon,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-} from 'lucide-react';
-import TechPill from './ui/TechPill.jsx';
+import { useState, useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
 
-export default function ProjectCard({ project }) {
-  const images = Array.isArray(project.images) ? project.images : [];
-  const hasImages = images.length > 0;
-  const hasMultiple = images.length > 1;
-
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [imgError, setImgError] = useState(false);
-
-  const goPrev = useCallback(
-    (e) => {
-      if (e) e.stopPropagation();
-      if (!hasMultiple) return;
-      setImgError(false);
-      setCurrentIndex((i) => (i - 1 + images.length) % images.length);
-    },
-    [hasMultiple, images.length]
-  );
-
-  const goNext = useCallback(
-    (e) => {
-      if (e) e.stopPropagation();
-      if (!hasMultiple) return;
-      setImgError(false);
-      setCurrentIndex((i) => (i + 1) % images.length);
-    },
-    [hasMultiple, images.length]
-  );
-
-  const goTo = useCallback((idx) => {
-    setImgError(false);
-    setCurrentIndex(idx);
-  }, []);
-
-  const handleKeyDown = (e) => {
-    if (!hasMultiple) return;
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      goPrev();
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      goNext();
-    }
-  };
-
-  const SourceIcon = project.linkType === 'figma' ? Figma : Github;
-  const showLiveDemo =
-    typeof project.liveUrl === 'string' && project.liveUrl.trim() !== '';
+export default function ProjectCard({ project, index }) {
+  const [hovered, setHovered] = useState(false);
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-80px' });
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-hairline bg-white shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 hover:shadow-lift">
-      {/* Carousel / Screenshot area */}
-      <div
-        className="relative aspect-[16/9] w-full overflow-hidden bg-accent-soft outline-none"
-        tabIndex={hasMultiple ? 0 : -1}
-        onKeyDown={handleKeyDown}
-        role={hasMultiple ? 'group' : undefined}
-        aria-roledescription={hasMultiple ? 'carousel' : undefined}
-        aria-label={
-          hasMultiple ? `${project.title} screenshots` : undefined
-        }
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 32 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: index * 0.08 }}
+    >
+      <a
+        href={project.repoUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={{
+          display: 'block',
+          background: '#FAFAFA',
+          border: hovered ? '1px solid #CCCCCC' : '1px solid #ECECEC',
+          borderRadius: 20,
+          padding: 28,
+          overflow: 'hidden',
+          textDecoration: 'none',
+          transform: hovered ? 'translateY(-6px)' : 'translateY(0)',
+          boxShadow: hovered
+            ? '0 24px 64px rgba(17,17,17,0.1)'
+            : '0 2px 12px rgba(17,17,17,0.04)',
+          transition:
+            'transform 320ms cubic-bezier(0.22,1,0.36,1), box-shadow 320ms ease, border-color 320ms ease',
+        }}
+        aria-label={`View project: ${project.title}`}
       >
-        {hasImages && !imgError ? (
-          <>
-            {/* Slide track */}
-            <div
-              className="flex h-full w-full transition-transform duration-500 ease-out"
+        {/* Image */}
+        <div
+          style={{
+            width: '100%',
+            aspectRatio: '16/10',
+            borderRadius: 14,
+            marginBottom: 22,
+            overflow: 'hidden',
+            position: 'relative',
+            background: hovered
+              ? 'linear-gradient(135deg, #e0e0e0 0%, #cecece 100%)'
+              : 'linear-gradient(135deg, #ebebeb 0%, #dcdcdc 100%)',
+            transition: 'background 320ms ease',
+          }}
+        >
+          {project.images && project.images.length > 0 ? (
+            <img
+              src={project.images[0]}
+              alt={`${project.title} preview`}
               style={{
-                transform: `translateX(-${currentIndex * 100}%)`,
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                transform: hovered ? 'scale(1.05)' : 'scale(1)',
+                transition: 'transform 320ms ease',
+              }}
+            />
+          ) : (
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transform: hovered ? 'scale(1.05)' : 'scale(1)',
+                transition: 'transform 320ms ease',
               }}
             >
-              {images.map((src, idx) => (
-                <div
-                  key={src}
-                  className="relative h-full w-full shrink-0"
-                  aria-hidden={idx !== currentIndex}
-                >
-                  <img
-                    src={src}
-                    alt={`${project.title} screenshot ${idx + 1} of ${images.length}`}
-                    className="h-full w-full object-cover"
-                    onError={() => idx === currentIndex && setImgError(true)}
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    draggable={false}
-                  />
-                </div>
-              ))}
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 600,
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  color: '#BBBBBB',
+                  fontFamily: 'var(--font-body)',
+                }}
+              >
+                {project.number}
+              </span>
             </div>
+          )}
+        </div>
 
-            {/* Top-right number badge */}
-            <span className="pointer-events-none absolute right-4 top-4 inline-flex items-center rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-ink/80 shadow-soft backdrop-blur">
-              {project.number}
-            </span>
-
-            {hasMultiple && (
-              <>
-                {/* Counter — top-left */}
-                <span className="pointer-events-none absolute left-4 top-4 inline-flex items-center rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-medium tabular-nums text-white shadow-soft backdrop-blur">
-                  {currentIndex + 1} / {images.length}
-                </span>
-
-                {/* Prev arrow */}
-                <button
-                  type="button"
-                  onClick={goPrev}
-                  aria-label="Previous screenshot"
-                  className="absolute left-2 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-white/90 text-ink shadow-soft backdrop-blur transition-all duration-200 hover:bg-white hover:text-accent hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 md:opacity-0 md:group-hover:opacity-100"
-                >
-                  <ChevronLeft size={18} />
-                </button>
-
-                {/* Next arrow */}
-                <button
-                  type="button"
-                  onClick={goNext}
-                  aria-label="Next screenshot"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-white/90 text-ink shadow-soft backdrop-blur transition-all duration-200 hover:bg-white hover:text-accent hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 md:opacity-0 md:group-hover:opacity-100"
-                >
-                  <ChevronRight size={18} />
-                </button>
-
-                {/* Dots indicator */}
-                <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5">
-                  {images.map((_, idx) => {
-                    const isActive = idx === currentIndex;
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          goTo(idx);
-                        }}
-                        aria-label={`Go to screenshot ${idx + 1}`}
-                        aria-current={isActive ? 'true' : 'false'}
-                        className={[
-                          'h-1.5 rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
-                          isActive
-                            ? 'w-5 bg-white shadow-soft'
-                            : 'w-1.5 bg-white/60 hover:bg-white/90',
-                        ].join(' ')}
-                      />
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </>
-        ) : (
-          // Placeholder — when images empty or first image errored
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-accent-soft via-white to-accent-soft text-accent">
-            <ImageIcon size={28} strokeWidth={1.6} />
-            <span className="text-xs font-medium tracking-wide text-accent/80">
-              {project.title}
-            </span>
-            <span className="text-[10px] uppercase tracking-[0.18em] text-slateGray/70">
-              Screenshot pending
-            </span>
-            <span className="pointer-events-none absolute right-4 top-4 inline-flex items-center rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-ink/80 shadow-soft backdrop-blur">
-              {project.number}
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Body */}
-      <div className="flex flex-1 flex-col p-6">
-        <h3 className="text-xl font-bold tracking-tightish text-ink transition-colors group-hover:text-accent">
+        {/* Title */}
+        <h3
+          style={{
+            fontFamily: 'var(--font-heading)',
+            fontSize: 'clamp(18px, 2vw, 24px)',
+            fontWeight: 700,
+            color: 'var(--color-primary)',
+            lineHeight: 1.25,
+            marginBottom: 10,
+            transform: hovered ? 'translateX(2px)' : 'translateX(0)',
+            transition: 'transform 320ms ease',
+          }}
+        >
           {project.title}
-          <span className="text-accent">.</span>
         </h3>
-        <p className="mt-1 text-sm font-medium text-slateGray">
-          {project.tagline}
-        </p>
 
-        <p className="mt-4 text-sm leading-relaxed text-ink/75 prose-justify">
+        {/* Tagline */}
+        {project.tagline && (
+          <p
+            style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: 13,
+              fontWeight: 500,
+              color: 'var(--color-muted)',
+              marginBottom: 8,
+            }}
+          >
+            {project.tagline}
+          </p>
+        )}
+
+        {/* Description */}
+        <p
+          style={{
+            fontFamily: 'var(--font-body)',
+            fontSize: 14,
+            lineHeight: 1.7,
+            color: 'var(--color-secondary)',
+            marginBottom: 18,
+            display: '-webkit-box',
+            WebkitLineClamp: 3,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+          }}
+        >
           {project.description}
         </p>
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          {project.tech.map((t) => (
-            <TechPill key={t}>{t}</TechPill>
+        {/* Tech tags */}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 6,
+            marginBottom: 20,
+          }}
+        >
+          {project.tech.slice(0, 6).map((tech) => (
+            <span
+              key={tech}
+              className="tag-pill"
+              style={{ fontSize: 12, height: 28, padding: '0 10px' }}
+            >
+              {tech}
+            </span>
           ))}
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-hairline pt-5">
-          {showLiveDemo && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-accent transition-colors hover:text-[#6d28d9]"
+        {/* Footer */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 500,
+                color: 'var(--color-muted)',
+                fontFamily: 'var(--font-body)',
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+              }}
             >
-              <ExternalLink size={16} />
-              Live Demo
-              <ArrowUpRight size={14} />
-            </a>
-          )}
+              {project.linkType || 'github'}
+            </span>
+          </div>
 
-          <a
-            href={project.repoUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-ink transition-colors hover:text-accent"
+          {/* Arrow button */}
+          <div
+            aria-hidden
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: '50%',
+              border: hovered
+                ? '1px solid var(--color-primary)'
+                : '1px solid var(--color-border)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 17,
+              flexShrink: 0,
+              background: hovered ? 'var(--color-primary)' : 'transparent',
+              color: hovered ? 'var(--color-white)' : 'var(--color-primary)',
+              transform: hovered ? 'rotate(45deg)' : 'rotate(0deg)',
+              transition:
+                'transform 320ms ease, background 320ms ease, border-color 320ms ease, color 320ms ease',
+            }}
           >
-            <SourceIcon size={16} />
-            {project.linkLabel}
-            <ArrowUpRight
-              size={14}
-              className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </a>
+            →
+          </div>
         </div>
-      </div>
-    </article>
+      </a>
+    </motion.div>
   );
 }

@@ -1,46 +1,173 @@
-import { Github, Linkedin, Mail } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { profile } from '../data/profile.js';
 
 export default function Footer() {
   const year = new Date().getFullYear();
 
+  const handleNavClick = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <footer className="border-t border-hairline bg-white">
-      <div className="container-page flex flex-col items-center justify-between gap-4 py-8 md:flex-row">
-        <div className="text-sm text-slateGray">
-          <span className="font-bold text-ink">
-            Ghani<span className="text-accent">.</span>
-          </span>
-          <span className="mx-2 text-hairline">/</span>
-          &copy; {year} {profile.name}. All rights reserved.
+    <footer
+      style={{
+        background: 'var(--color-white)',
+        borderTop: '1px solid var(--color-divider)',
+        padding: 'clamp(48px, 6vw, 72px) 0 36px',
+      }}
+      aria-label="Site footer"
+    >
+      <div className="container-page">
+        {/* Top row */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gap: 40,
+            marginBottom: 48,
+          }}
+        >
+          {/* Brand */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <button
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              style={{
+                background: 'none', border: 'none', padding: 0,
+                textAlign: 'left',
+                fontFamily: 'var(--font-heading)',
+                fontSize: 22, fontWeight: 800,
+                color: 'var(--color-primary)',
+                letterSpacing: '-0.02em',
+                width: 'fit-content',
+              }}
+              aria-label="Scroll to top"
+            >
+              Ghani<span style={{ color: 'var(--color-muted)' }}>.</span>
+            </button>
+            <p
+              style={{
+                fontSize: 14, lineHeight: 1.7,
+                color: 'var(--color-secondary)',
+                fontFamily: 'var(--font-body)',
+                maxWidth: 240,
+              }}
+            >
+              Software Engineering Student building backend systems and
+              intelligent applications.
+            </p>
+            {/* Availability */}
+            <div
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 8,
+                height: 32, padding: '0 12px',
+                background: 'rgba(244,63,94,0.07)',
+                border: '1px solid rgba(244,63,94,0.2)',
+                borderRadius: 999, width: 'fit-content',
+              }}
+            >
+              <span
+                className="availability-dot"
+                style={{ width: 7, height: 7, borderRadius: '50%', background: '#F43F5E', display: 'block', flexShrink: 0 }}
+                aria-hidden="true"
+              />
+              <span style={{ fontSize: 12, fontWeight: 500, color: '#E11D48', fontFamily: 'var(--font-body)' }}>
+                Open to opportunities
+              </span>
+            </div>
+          </div>
+
+          {/* Navigation */}
+          <div>
+            <p style={{
+              fontSize: 11, fontWeight: 600,
+              letterSpacing: '0.14em', textTransform: 'uppercase',
+              color: 'var(--color-muted)', fontFamily: 'var(--font-body)',
+              marginBottom: 18,
+            }}>
+              Navigation
+            </p>
+            <nav style={{ display: 'flex', flexDirection: 'column', gap: 12 }} aria-label="Footer navigation">
+              {['about', 'skills', 'projects', 'contact'].map((id) => (
+                <button
+                  key={id}
+                  onClick={() => handleNavClick(id)}
+                  style={{
+                    background: 'none', border: 'none', padding: 0,
+                    textAlign: 'left',
+                    fontSize: 14, fontWeight: 500,
+                    color: 'var(--color-secondary)',
+                    fontFamily: 'var(--font-body)',
+                    transition: 'color 200ms ease', width: 'fit-content',
+                    textTransform: 'capitalize',
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--color-primary)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--color-secondary)'; }}
+                >
+                  {id}
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          {/* Connect */}
+          <div>
+            <p style={{
+              fontSize: 11, fontWeight: 600,
+              letterSpacing: '0.14em', textTransform: 'uppercase',
+              color: 'var(--color-muted)', fontFamily: 'var(--font-body)',
+              marginBottom: 18,
+            }}>
+              Connect
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {[
+                { label: 'GitHub', href: profile.socials.github },
+                { label: 'LinkedIn', href: profile.socials.linkedin },
+                { label: 'Email', href: `mailto:${profile.email}` },
+              ].map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target={link.href.startsWith('http') ? '_blank' : undefined}
+                  rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 6,
+                    fontSize: 14, fontWeight: 500,
+                    color: 'var(--color-secondary)',
+                    fontFamily: 'var(--font-body)',
+                    textDecoration: 'none',
+                    transition: 'color 200ms ease',
+                    width: 'fit-content',
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--color-primary)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--color-secondary)'; }}
+                >
+                  {link.label}
+                  <span aria-hidden style={{ fontSize: 11 }}>↗</span>
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <div className="flex items-center gap-1">
-          <a
-            href={profile.socials.github}
-            target="_blank"
-            rel="noreferrer noopener"
-            aria-label="GitHub"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slateGray transition-all hover:-translate-y-0.5 hover:bg-accent/5 hover:text-accent"
-          >
-            <Github size={18} />
-          </a>
-          <a
-            href={profile.socials.linkedin}
-            target="_blank"
-            rel="noreferrer noopener"
-            aria-label="LinkedIn"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slateGray transition-all hover:-translate-y-0.5 hover:bg-accent/5 hover:text-accent"
-          >
-            <Linkedin size={18} />
-          </a>
-          <a
-            href={`mailto:${profile.email}`}
-            aria-label="Email"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slateGray transition-all hover:-translate-y-0.5 hover:bg-accent/5 hover:text-accent"
-          >
-            <Mail size={18} />
-          </a>
+        {/* Bottom row */}
+        <div
+          style={{
+            borderTop: '1px solid var(--color-divider)',
+            paddingTop: 24,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+          }}
+        >
+          <p style={{ fontSize: 13, color: 'var(--color-muted)', fontFamily: 'var(--font-body)' }}>
+            © {year} {profile.name}. All rights reserved.
+          </p>
+          <p style={{ fontSize: 13, color: 'var(--color-muted)', fontFamily: 'var(--font-body)' }}>
+            {profile.location} 🇮🇩
+          </p>
         </div>
       </div>
     </footer>

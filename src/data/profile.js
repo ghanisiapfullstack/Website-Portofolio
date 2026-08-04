@@ -1,12 +1,15 @@
 export const profile = {
   name: 'Muhammad Ghani Fabihaziq',
   shortName: 'Ghani',
+  firstName: 'GHANI',
+  lastName: 'FABIHAZIQ',
   role: 'Software Engineering Student',
   location: 'Indonesia',
   email: 'ghanifabihaziq@gmail.com',
   socials: {
     linkedin: 'https://www.linkedin.com/in/ghani-fabihaziq/',
     github: 'https://github.com/ghanisiapfullstack',
+    instagram: 'https://www.instagram.com/ghanifabihaziq',
   },
   hero: {
     eyebrow: 'Software Engineering Student · Indonesia',
@@ -19,12 +22,12 @@ export const profile = {
     intro:
       'Crafting scalable backend services and intelligent AI models. Here is a quick overview of my current work, studies, and future goals.',
     background: {
-      body: 'Computer Science student specializing in Software Engineering at BINUS University with practical experience in Fullstack development and Machine Learning. Adept at architecting scalable full-stack applications and seamlessly integrating applied machine learning models to deliver intelligent software solutions. Possess strong collaborative skills and hands-on leadership experience through organizing community events.',
+      body: 'Computer Science student at BINUS University, focused on Software Engineering. I build scalable backend systems, integrate machine learning models into real-world applications, and care deeply about code quality and system architecture. Outside of academics, I actively lead community initiatives and keep pushing my skills in AI and fullstack development.',
       highlights: [
         'Fullstack Development',
         'Applied Machine Learning',
         'System Architecture',
-        'Community Leadership',
+        'UI/UX Designer',
       ],
     },
     education: {
@@ -32,8 +35,8 @@ export const profile = {
       period: 'Jul 2024 – Present',
       degree: 'Bachelor of Computer Science, Software Engineering',
       meta: [
-        { label: 'Current', value: 'Semester 4' },
-        { label: 'GPA', value: '3.10 / 4.00' },
+        { label: 'Current', value: 'Semester 5' },
+        { label: 'GPA', value: '3.19 / 4.00' },
       ],
       coursework: [
         'Data Structures and Algorithms',
