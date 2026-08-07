@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback } from 'react';
+import { useRef, useState } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { projects } from '../data/projects.js';
 import { t } from '../utils/animation.js';
@@ -8,56 +8,21 @@ export default function Projects() {
   const headingRef = useRef(null);
   const headingInView = useInView(headingRef, { once: true, margin: '-80px' });
   const [openId, setOpenId] = useState(projects[0]?.id ?? null);
-  const [cursor, setCursor] = useState({ x: -100, y: -100, visible: false });
-  const sectionRef = useRef(null);
 
-  const onMouseMove = useCallback((e) => {
-    const rect = sectionRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    setCursor({ x: e.clientX, y: e.clientY, visible: true });
-  }, []);
 
-  const onMouseLeave = useCallback(() => {
-    setCursor(c => ({ ...c, visible: false }));
-  }, []);
+
 
   return (
     <section
       id="projects"
-      ref={sectionRef}
       aria-labelledby="projects-heading"
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
       style={{
         background: 'var(--color-white)',
         padding: 'clamp(80px, 10vw, 160px) 0',
         position: 'relative',
         overflow: 'hidden',
-        cursor: 'auto',
       }}
     >
-      {/* Custom cursor ring — putih, ngikutin mouse */}
-      <motion.div
-        aria-hidden
-        animate={{
-          x: cursor.x,
-          y: cursor.y,
-          opacity: cursor.visible ? 1 : 0,
-          scale: cursor.visible ? 1 : 0.4,
-        }}
-        transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 0.3 }}
-        style={{
-          position: 'fixed',
-          top: 0, left: 0,
-          width: 36, height: 36,
-          borderRadius: '50%',
-          border: '2px solid rgba(255,255,255,0.85)',
-          background: 'rgba(255,255,255,0.12)',
-          pointerEvents: 'none',
-          zIndex: 9999,
-          transform: 'translate(-50%, -50%)',
-        }}
-      />
       {/* Ghost text */}
       <div
         className="absolute top-0 left-0 right-0 pointer-events-none select-none overflow-hidden"
@@ -291,6 +256,7 @@ function AccordionItem({ project, index, isOpen, onToggle }) {
               padding: isMobile ? '20px 16px' : 'clamp(24px, 4vw, 36px)',
               margin: '10px 0',
             }}
+            data-dark-bg="true"
           >
             {/* Top row — meta + close */}
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20 }}>
@@ -367,9 +333,9 @@ function AccordionItem({ project, index, isOpen, onToggle }) {
                   ))}
                 </div>
 
-                {/* Repo link */}
+                {/* Repo / Live link */}
                 <a
-                  href={project.repoUrl}
+                  href={project.linkType === 'live' ? project.liveUrl : project.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{

@@ -109,4 +109,18 @@ export const projects = [
     linkLabel: 'View Prototype',
     linkType: 'figma',
   },
+  {
+    id: 'burncup',
+    number: '06',
+    title: 'BurnCup 2026',
+    tagline: 'Competition Registration Platform',
+    description:
+      'Full-stack web platform for BurnCup 2026, BINUS University Bekasi\'s annual multi-category competition event. Covers Sport, E-Sport, and Creative categories with 15+ sub-competitions. Features competition browsing, team registration, participant dashboard, and an admin panel for managing registrations. Built with React + TypeScript on the frontend, integrated with a REST API backend, and deployed to production at burncup.com.',
+    tech: ['React', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Axios', 'React Router'],
+    images: [],
+    repoUrl: 'https://github.com/LevArc/BurnCup2026_FE',
+    linkLabel: 'View Live Site',
+    linkType: 'live',
+    liveUrl: 'https://www.burncup.com/',
+  },
 ];
