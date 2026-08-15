@@ -3,7 +3,6 @@ import { profile } from '../data/profile.js';
 
 export default function Footer() {
   const year = new Date().getFullYear();
-
   const handleNavClick = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -44,27 +43,22 @@ export default function Footer() {
             >
               Ghani<span style={{ color: 'var(--color-muted)' }}>.</span>
             </button>
-            <p
-              style={{
-                fontSize: 14, lineHeight: 1.7,
-                color: 'var(--color-secondary)',
-                fontFamily: 'var(--font-body)',
-                maxWidth: 240,
-              }}
-            >
-              Software Engineering Student building backend systems and
-              intelligent applications.
+            <p style={{
+              fontSize: 14, lineHeight: 1.7,
+              color: 'var(--color-secondary)',
+              fontFamily: 'var(--font-body)',
+              maxWidth: 240,
+            }}>
+              Software Engineering Student building backend systems and intelligent applications.
             </p>
             {/* Availability */}
-            <div
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: 8,
-                height: 32, padding: '0 12px',
-                background: 'rgba(244,63,94,0.07)',
-                border: '1px solid rgba(244,63,94,0.2)',
-                borderRadius: 999, width: 'fit-content',
-              }}
-            >
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', gap: 8,
+              height: 32, padding: '0 12px',
+              background: 'rgba(244,63,94,0.07)',
+              border: '1px solid rgba(244,63,94,0.2)',
+              borderRadius: 999, width: 'fit-content',
+            }}>
               <span
                 className="availability-dot"
                 style={{ width: 7, height: 7, borderRadius: '50%', background: '#F43F5E', display: 'block', flexShrink: 0 }}
@@ -80,7 +74,7 @@ export default function Footer() {
           <div>
             <p style={{
               fontSize: 11, fontWeight: 600,
-              letterSpacing: '0.14em', textTransform: 'uppercase',
+              letterSpacing: '0.12em', textTransform: 'uppercase',
               color: 'var(--color-muted)', fontFamily: 'var(--font-body)',
               marginBottom: 18,
             }}>
@@ -109,11 +103,11 @@ export default function Footer() {
             </nav>
           </div>
 
-          {/* Connect */}
+          {/* Connect — all social links including Instagram + Email */}
           <div>
             <p style={{
               fontSize: 11, fontWeight: 600,
-              letterSpacing: '0.14em', textTransform: 'uppercase',
+              letterSpacing: '0.12em', textTransform: 'uppercase',
               color: 'var(--color-muted)', fontFamily: 'var(--font-body)',
               marginBottom: 18,
             }}>
@@ -121,15 +115,17 @@ export default function Footer() {
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {[
-                { label: 'GitHub', href: profile.socials.github },
-                { label: 'LinkedIn', href: profile.socials.linkedin },
-                { label: 'Email', href: `mailto:${profile.email}` },
+                { label: 'GitHub',    href: profile.socials.github,    external: true },
+                { label: 'LinkedIn',  href: profile.socials.linkedin,  external: true },
+                { label: 'Instagram', href: profile.socials.instagram, external: true },
+                { label: 'Email',     href: `mailto:${profile.email}`, external: false },
               ].map((link) => (
                 <a
                   key={link.label}
                   href={link.href}
-                  target={link.href.startsWith('http') ? '_blank' : undefined}
-                  rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  target={link.external ? '_blank' : undefined}
+                  rel={link.external ? 'noopener noreferrer' : undefined}
+                  aria-label={link.label === 'Email' ? `Send email to ${profile.email}` : `${link.label} profile`}
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: 6,
                     fontSize: 14, fontWeight: 500,
@@ -143,7 +139,7 @@ export default function Footer() {
                   onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--color-secondary)'; }}
                 >
                   {link.label}
-                  <span aria-hidden style={{ fontSize: 11 }}>↗</span>
+                  <span aria-hidden style={{ fontSize: 11, opacity: 0.6 }}>↗</span>
                 </a>
               ))}
             </div>
@@ -151,19 +147,17 @@ export default function Footer() {
         </div>
 
         {/* Bottom row */}
-        <div
-          style={{
-            borderTop: '1px solid var(--color-divider)',
-            paddingTop: 24,
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 10,
-          }}
-        >
+        <div style={{
+          borderTop: '1px solid var(--color-divider)',
+          paddingTop: 24,
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 10,
+        }}>
           <p style={{ fontSize: 13, color: 'var(--color-muted)', fontFamily: 'var(--font-body)' }}>
-            © {year} {profile.name}. All rights reserved.
+            &copy; {year} {profile.name}. All rights reserved.
           </p>
           <p style={{ fontSize: 13, color: 'var(--color-muted)', fontFamily: 'var(--font-body)' }}>
             {profile.location} 🇮🇩

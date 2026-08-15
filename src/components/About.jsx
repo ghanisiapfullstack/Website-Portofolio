@@ -15,7 +15,7 @@ export default function About() {
       aria-labelledby="about-heading"
       style={{
         background: 'var(--color-white)',
-        padding: 'clamp(80px, 10vw, 160px) 0',
+        paddingBlock: 'clamp(96px, 11vw, 168px)',
         position: 'relative',
         overflow: 'hidden',
       }}
@@ -35,7 +35,7 @@ export default function About() {
 
       <div className="container-page">
         {/* Header */}
-        <div ref={headingRef} style={{ marginBottom: 72 }}>
+        <div ref={headingRef} style={{ marginBottom: 'clamp(48px, 7vw, 80px)' }}>
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
@@ -51,10 +51,23 @@ export default function About() {
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
             transition={{ ...t.slow, delay: 0.08 }}
             className="section-heading"
-            style={{ maxWidth: 800 }}
+            style={{ maxWidth: 720, marginBottom: 20 }}
           >
-            How I Think About Engineering.
+            Building digital products that solve real problems.
           </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={headingInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ ...t.slow, delay: 0.16 }}
+            style={{
+              fontSize: 'clamp(14px, 1.4vw, 17px)',
+              lineHeight: 1.8,
+              color: 'var(--color-secondary)',
+              maxWidth: 560,
+            }}
+          >
+            {profile.about.background.body}
+          </motion.p>
         </div>
 
         {/* Two-column layout */}
@@ -67,27 +80,18 @@ export default function About() {
             alignItems: 'start',
           }}
         >
-          {/* Left — body text + highlights */}
+          {/* Left — focus areas + CTA */}
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             animate={contentInView ? { opacity: 1, x: 0 } : {}}
             transition={t.base}
-            style={{ display: 'flex', flexDirection: 'column', gap: 24 }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 28 }}
           >
-            <p style={{
-              fontFamily: 'var(--font-body)',
-              fontSize: 17,
-              lineHeight: 1.9,
-              color: 'var(--color-secondary)',
-            }}>
-              {profile.about.background.body}
-            </p>
-
             {/* Focus areas */}
             <div>
               <p style={{
                 fontSize: 11, fontWeight: 600,
-                letterSpacing: '0.14em', textTransform: 'uppercase',
+                letterSpacing: '0.12em', textTransform: 'uppercase',
                 color: 'var(--color-muted)', fontFamily: 'var(--font-body)',
                 marginBottom: 16,
               }}>
@@ -129,8 +133,12 @@ export default function About() {
               animate={contentInView ? { opacity: 1, y: 0 } : {}}
               transition={{ ...t.base, delay: 0.5 }}
             >
-              <a href={`mailto:${profile.email}`} className="btn-primary" style={{ width: 'fit-content' }}>
-                Get in Touch →
+              <a
+                href={`mailto:${profile.email}`}
+                className="btn-primary"
+                style={{ width: 'fit-content' }}
+              >
+                Get in Touch
               </a>
             </motion.div>
           </motion.div>
@@ -148,7 +156,7 @@ export default function About() {
                 { value: 'BINUS', label: 'University' },
                 { value: '3.19', label: 'GPA / 4.00' },
                 { value: 'Sem 5', label: 'Current Semester' },
-                { value: '5+', label: 'Projects Built' },
+                { value: '8+', label: 'Projects Built' },
               ].map((stat, i) => (
                 <motion.div
                   key={stat.label}
@@ -164,7 +172,7 @@ export default function About() {
                 >
                   <p style={{
                     fontFamily: 'var(--font-heading)',
-                    fontSize: 26, fontWeight: 800,
+                    fontSize: 26, fontWeight: 700,
                     color: 'var(--color-primary)',
                     lineHeight: 1, marginBottom: 5,
                     letterSpacing: '-0.02em',
@@ -217,7 +225,7 @@ export default function About() {
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {profile.about.education.coursework.slice(0, 5).map(c => (
-                  <span key={c} className="tag-pill" style={{ fontSize: 12, height: 28, padding: '0 10px' }}>
+                  <span key={c} className="tag-pill">
                     {c}
                   </span>
                 ))}

@@ -1,52 +1,47 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, lazy, Suspense } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { projects } from '../data/projects.js';
 import { t } from '../utils/animation.js';
-import { useWindowSize } from '../hooks/useWindowSize.js';
+
+const ProjectGallery = lazy(() => import('./ProjectGallery.jsx'));
+
+const FILTERS = [
+  { id: 'ALL',         label: 'All' },
+  { id: 'CLIENT',      label: 'Client' },
+  { id: 'ENGINEERING', label: 'Engineering' },
+  { id: 'UIUX',        label: 'UI/UX' },
+];
 
 export default function Projects() {
   const headingRef = useRef(null);
   const headingInView = useInView(headingRef, { once: true, margin: '-80px' });
-  const [openId, setOpenId] = useState(projects[0]?.id ?? null);
+  const [activeFilter, setActiveFilter] = useState('ALL');
 
-
-
+  const filtered = activeFilter === 'ALL'
+    ? projects
+    : projects.filter(p => p.filterCategory === activeFilter);
 
   return (
     <section
       id="projects"
       aria-labelledby="projects-heading"
       style={{
-        background: 'var(--color-white)',
-        padding: 'clamp(80px, 10vw, 160px) 0',
-        position: 'relative',
-        overflow: 'hidden',
+        background: 'var(--color-bg)',
+        paddingBlock: 'clamp(96px, 11vw, 168px)',
       }}
     >
-      {/* Ghost text */}
-      <div
-        className="absolute top-0 left-0 right-0 pointer-events-none select-none overflow-hidden"
-        aria-hidden="true"
-      >
-        <span
-          className="bg-text"
-          style={{ fontSize: 'clamp(100px, 18vw, 280px)', paddingLeft: 'clamp(16px, 4vw, 60px)' }}
-        >
-          /PROJECTS
-        </span>
-      </div>
-
       <div className="container-page">
-        {/* Header */}
-        <div ref={headingRef} style={{ marginBottom: 56 }}>
+
+        {/* Section header */}
+        <div ref={headingRef} style={{ marginBottom: 'clamp(40px, 6vw, 64px)' }}>
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
             transition={t.label}
             className="section-label"
-            style={{ marginBottom: 16 }}
+            style={{ marginBottom: 14 }}
           >
-            PROJECTS
+            Selected Work
           </motion.p>
           <motion.h2
             id="projects-heading"
@@ -54,355 +49,568 @@ export default function Projects() {
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
             transition={{ ...t.slow, delay: 0.08 }}
             className="section-heading"
-            style={{ maxWidth: 720, marginBottom: 18 }}
+            style={{ maxWidth: 640, marginBottom: 16 }}
           >
-            Things I&apos;ve Built.
+            Projects built around real problems.
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={headingInView ? { opacity: 1, y: 0 } : {}}
             transition={{ ...t.slow, delay: 0.16 }}
             style={{
-              fontFamily: 'var(--font-body)',
-              fontSize: 16,
+              fontSize: 'clamp(14px, 1.4vw, 16px)',
               lineHeight: 1.7,
               color: 'var(--color-secondary)',
-              maxWidth: 580,
+              maxWidth: 520,
             }}
           >
-            A mix of backend systems, applied machine learning, and design work.
-            Each one a small lesson in shipping.
+            Product decisions, engineering execution, and design craft across client work, academic research, and independent builds.
           </motion.p>
         </div>
 
-        {/* Accordion list */}
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {projects.map((project, i) => (
-            <AccordionItem
-              key={project.id}
-              project={project}
-              index={i}
-              isOpen={openId === project.id}
-              onToggle={() => setOpenId(openId === project.id ? null : project.id)}
-            />
-          ))}
-          {/* Bottom divider */}
-          <div style={{ height: 1, background: 'var(--color-divider)' }} />
-        </div>
+        {/* Filter bar */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={headingInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ ...t.base, delay: 0.24 }}
+          role="group"
+          aria-label="Filter projects by category"
+          style={{
+            display: 'flex',
+            gap: 6,
+            marginBottom: 'clamp(40px, 6vw, 64px)',
+            overflowX: 'auto',
+            whiteSpace: 'nowrap',
+            paddingBottom: 2,
+            // hide scrollbar visually
+            scrollbarWidth: 'none',
+            msOverflowStyle: 'none',
+          }}
+        >
+          {FILTERS.map(filter => {
+            const isActive = activeFilter === filter.id;
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setActiveFilter(filter.id)}
+                style={{
+                  height: 36,
+                  padding: '0 16px',
+                  borderRadius: 999,
+                  border: '1px solid',
+                  borderColor: isActive ? 'var(--color-primary)' : 'var(--color-border)',
+                  background: isActive ? 'var(--color-primary)' : 'transparent',
+                  color: isActive ? 'var(--color-white)' : 'var(--color-secondary)',
+                  fontFamily: 'var(--font-body)',
+                  fontSize: 13,
+                  fontWeight: isActive ? 600 : 500,
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                  transition: 'background 200ms ease, border-color 200ms ease, color 200ms ease',
+                }}
+                onMouseEnter={e => {
+                  if (!isActive) {
+                    e.currentTarget.style.borderColor = '#999';
+                    e.currentTarget.style.color = 'var(--color-primary)';
+                  }
+                }}
+                onMouseLeave={e => {
+                  if (!isActive) {
+                    e.currentTarget.style.borderColor = 'var(--color-border)';
+                    e.currentTarget.style.color = 'var(--color-secondary)';
+                  }
+                }}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
+        </motion.div>
+
+        {/* Project list */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeFilter}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {filtered.length === 0 ? (
+              <EmptyState />
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(24px, 4vw, 48px)' }}>
+                {filtered.map((project, i) => (
+                  <ProjectCard key={project.id} project={project} index={i} />
+                ))}
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+
       </div>
     </section>
   );
 }
 
-function Slideshow({ images, title, isMobile }) {
-  const [current, setCurrent] = useState(0);
+function EmptyState() {
+  return (
+    <div style={{
+      textAlign: 'center',
+      padding: 'clamp(48px, 8vw, 80px) 0',
+      color: 'var(--color-muted)',
+    }}>
+      <p style={{ fontSize: 14, fontWeight: 500 }}>No projects in this category yet.</p>
+    </div>
+  );
+}
 
-  const prev = (e) => {
-    e.stopPropagation();
-    setCurrent(i => (i - 1 + images.length) % images.length);
-  };
-  const next = (e) => {
-    e.stopPropagation();
-    setCurrent(i => (i + 1) % images.length);
-  };
+function ProjectCard({ project, index }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-50px' });
+  const [hovered, setHovered] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+
+  const delay = index * 0.07;
+  const hasGallery = project.gallery && project.gallery.length > 0;
+  const hasLive = !!project.live;
+  const hasGithub = !!project.github;
+  const isFigma = project.type === 'uiux' && project.github?.includes('figma');
+
+  const primaryLink  = hasLive ? project.live : project.github;
+  const primaryLabel = hasLive ? 'Visit Website ↗' : (isFigma ? 'View Prototype ↗' : 'View Source ↗');
 
   return (
-    <div
+    <motion.article
+      ref={ref}
+      initial={{ opacity: 0, y: 28 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      aria-label={project.title}
       style={{
-        position: 'relative',
-        width: '100%',
-        borderRadius: 16,
+        background: 'var(--color-white)',
+        border: '1px solid',
+        borderColor: hovered ? '#C8C8C8' : 'var(--color-border)',
+        borderRadius: project.featured ? 20 : 16,
         overflow: 'hidden',
-        /* Glass card */
-        background: 'rgba(255,255,255,0.08)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        border: '1px solid rgba(255,255,255,0.18)',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.28)',
-        aspectRatio: isMobile ? '4/3' : '16/10',
+        transition: 'transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease',
+        transform: hovered ? 'translateY(-3px)' : 'translateY(0)',
+        boxShadow: hovered
+          ? '0 16px 48px rgba(17,17,17,0.09)'
+          : project.featured
+            ? '0 4px 16px rgba(17,17,17,0.06)'
+            : '0 2px 8px rgba(17,17,17,0.04)',
       }}
     >
-      {/* Images */}
-      <AnimatePresence initial={false} mode="wait">
-        <motion.img
-          key={current}
-          src={images[current]}
-          alt={`${title} screenshot ${current + 1}`}
-          initial={{ opacity: 0, x: 24 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -24 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-          }}
-          draggable={false}
-        />
-      </AnimatePresence>
-
-      {/* Glass overlay at bottom — counter + arrows */}
-      {images.length > 1 && (
-        <div
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            padding: '24px 16px 14px',
-            background: 'linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          {/* Dot indicators */}
-          <div style={{ display: 'flex', gap: 6 }}>
-            {images.map((_, i) => (
-              <button
-                key={i}
-                onClick={(e) => { e.stopPropagation(); setCurrent(i); }}
-                aria-label={`Go to slide ${i + 1}`}
-                style={{
-                  width: i === current ? 18 : 6,
-                  height: 6,
-                  borderRadius: 999,
-                  background: i === current ? '#FFFFFF' : 'rgba(255,255,255,0.4)',
-                  border: 'none',
-                  padding: 0,
-                  transition: 'width 250ms ease, background 250ms ease',
-                }}
-              />
-            ))}
-          </div>
-
-          {/* Prev / Next */}
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button
-              onClick={prev}
-              aria-label="Previous image"
-              style={{
-                width: 32, height: 32,
-                borderRadius: '50%',
-                background: 'rgba(255,255,255,0.15)',
-                backdropFilter: 'blur(8px)',
-                WebkitBackdropFilter: 'blur(8px)',
-                border: '1px solid rgba(255,255,255,0.25)',
-                color: '#FFFFFF',
-                fontSize: 14,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                transition: 'background 200ms ease',
-              }}
-              onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.28)'}
-              onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
-            >
-              ←
-            </button>
-            <button
-              onClick={next}
-              aria-label="Next image"
-              style={{
-                width: 32, height: 32,
-                borderRadius: '50%',
-                background: 'rgba(255,255,255,0.15)',
-                backdropFilter: 'blur(8px)',
-                WebkitBackdropFilter: 'blur(8px)',
-                border: '1px solid rgba(255,255,255,0.25)',
-                color: '#FFFFFF',
-                fontSize: 14,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                transition: 'background 200ms ease',
-              }}
-              onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.28)'}
-              onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
-            >
-              →
-            </button>
-          </div>
+      {/* Metadata bar */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: 10,
+        padding: project.featured
+          ? 'clamp(16px, 2vw, 22px) clamp(20px, 3vw, 36px)'
+          : 'clamp(13px, 1.5vw, 18px) clamp(16px, 2.5vw, 28px)',
+        borderBottom: '1px solid var(--color-border)',
+        background: project.featured ? '#FAFAFA' : 'transparent',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <span style={{
+            fontSize: 11, fontWeight: 700,
+            color: 'var(--color-muted)', letterSpacing: '0.1em',
+            fontFamily: 'var(--font-heading)',
+          }}>
+            {project.number}
+          </span>
+          <Divider />
+          <span style={{
+            fontSize: 11, fontWeight: 600,
+            color: 'var(--color-muted)',
+            letterSpacing: '0.07em', textTransform: 'uppercase',
+          }}>
+            {project.category}
+          </span>
+          {project.featured && (
+            <span style={{
+              fontSize: 10, fontWeight: 700,
+              color: '#fff', background: 'var(--color-primary)',
+              borderRadius: 999, padding: '2px 9px',
+              letterSpacing: '0.08em', textTransform: 'uppercase',
+            }}>
+              Featured
+            </span>
+          )}
         </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--color-muted)' }}>
+            {project.year}
+          </span>
+          <Divider />
+          <StatusBadge status={project.status} type={project.type} />
+        </div>
+      </div>
+
+      {/* Body */}
+      <div style={{
+        padding: project.featured
+          ? 'clamp(28px, 3.5vw, 48px) clamp(20px, 3vw, 36px)'
+          : 'clamp(20px, 2.5vw, 32px) clamp(16px, 2.5vw, 28px)',
+      }}>
+        {project.featured ? (
+          <FeaturedLayout
+            project={project}
+            hovered={hovered}
+            hasGallery={hasGallery}
+            primaryLink={primaryLink}
+            primaryLabel={primaryLabel}
+            hasLive={hasLive}
+            hasGithub={hasGithub}
+            onOpenGallery={() => setGalleryOpen(true)}
+          />
+        ) : (
+          <StandardLayout
+            project={project}
+            hovered={hovered}
+            hasGallery={hasGallery}
+            primaryLink={primaryLink}
+            primaryLabel={primaryLabel}
+            hasLive={hasLive}
+            hasGithub={hasGithub}
+            onOpenGallery={() => setGalleryOpen(true)}
+          />
+        )}
+      </div>
+
+      {/* Gallery modal */}
+      {galleryOpen && hasGallery && (
+        <Suspense fallback={null}>
+          <ProjectGallery
+            title={project.title}
+            cover={project.image}
+            images={project.gallery}
+            onClose={() => setGalleryOpen(false)}
+          />
+        </Suspense>
+      )}
+    </motion.article>
+  );
+}
+
+/* ── Featured layout ─────────────────────────────────────────────────────── */
+function FeaturedLayout({ project, hovered, hasGallery, primaryLink, primaryLabel, hasLive, hasGithub, onOpenGallery }) {
+  return (
+    <>
+      <div style={{ marginBottom: 'clamp(24px, 3vw, 36px)', maxWidth: 720 }}>
+        <h3 style={{
+          fontFamily: 'var(--font-heading)',
+          fontSize: 'clamp(28px, 4vw, 48px)',
+          fontWeight: 700,
+          color: 'var(--color-primary)',
+          lineHeight: 1.05,
+          letterSpacing: '-0.03em',
+          marginBottom: 14,
+        }}>
+          {project.title}
+        </h3>
+        <p style={{
+          fontSize: 'clamp(14px, 1.4vw, 16px)',
+          lineHeight: 1.75,
+          color: 'var(--color-secondary)',
+        }}>
+          {project.summary}
+        </p>
+      </div>
+
+      {project.image && (
+        <ProjectImage
+          src={project.image}
+          alt={project.title}
+          hovered={hovered}
+          hasGallery={hasGallery}
+          galleryCount={project.gallery?.length}
+          onOpenGallery={onOpenGallery}
+          aspectRatio="16/8"
+          featured
+        />
+      )}
+
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+        gap: 'clamp(24px, 4vw, 48px)',
+        marginTop: 'clamp(24px, 3vw, 36px)',
+        marginBottom: 'clamp(20px, 2.5vw, 32px)',
+      }}>
+        <div>
+          <InfoBlock label="Role" value={project.role} />
+          {project.client && <div style={{ marginTop: 20 }}><InfoBlock label="Client" value={project.client} /></div>}
+          <div style={{ marginTop: 20 }}><NarrativeBlock label="Outcome" text={project.outcome} /></div>
+        </div>
+        <div>
+          <NarrativeBlock label="Core Problem" text={project.coreProblem} />
+          <div style={{ marginTop: 16 }}><NarrativeBlock label="Solution" text={project.solution} /></div>
+        </div>
+      </div>
+
+      <TechAndCTA
+        technologies={project.technologies}
+        primaryLink={primaryLink}
+        primaryLabel={primaryLabel}
+        hasLive={hasLive}
+        hasGithub={hasGithub}
+        github={project.github}
+      />
+    </>
+  );
+}
+
+/* ── Standard layout ─────────────────────────────────────────────────────── */
+function StandardLayout({ project, hovered, hasGallery, primaryLink, primaryLabel, hasLive, hasGithub, onOpenGallery }) {
+  return (
+    <>
+      <div style={{ marginBottom: 'clamp(18px, 2.5vw, 28px)' }}>
+        <h3 style={{
+          fontFamily: 'var(--font-heading)',
+          fontSize: 'clamp(20px, 2.5vw, 28px)',
+          fontWeight: 700,
+          color: 'var(--color-primary)',
+          lineHeight: 1.1,
+          letterSpacing: '-0.025em',
+          marginBottom: 10,
+        }}>
+          {project.title}
+        </h3>
+        <p style={{
+          fontSize: 'clamp(13px, 1.2vw, 14px)',
+          lineHeight: 1.7,
+          color: 'var(--color-secondary)',
+          maxWidth: 560,
+        }}>
+          {project.summary}
+        </p>
+      </div>
+
+      {project.image && (
+        <ProjectImage
+          src={project.image}
+          alt={project.title}
+          hovered={hovered}
+          hasGallery={hasGallery}
+          galleryCount={project.gallery?.length}
+          onOpenGallery={onOpenGallery}
+          aspectRatio="16/7"
+          featured={false}
+        />
+      )}
+
+      <div style={{
+        display: 'flex',
+        gap: 'clamp(16px, 3vw, 36px)',
+        flexWrap: 'wrap',
+        marginTop: 'clamp(16px, 2vw, 24px)',
+        marginBottom: 'clamp(14px, 2vw, 22px)',
+      }}>
+        <InfoBlock label="Role" value={project.role} />
+        {project.client && <InfoBlock label="Client" value={project.client} />}
+      </div>
+
+      <NarrativeBlock label="Core Problem" text={project.coreProblem} />
+      <div style={{ marginTop: 12 }}><NarrativeBlock label="Solution" text={project.solution} /></div>
+      {project.outcome && <div style={{ marginTop: 12 }}><NarrativeBlock label="Outcome" text={project.outcome} /></div>}
+
+      <TechAndCTA
+        technologies={project.technologies}
+        primaryLink={primaryLink}
+        primaryLabel={primaryLabel}
+        hasLive={hasLive}
+        hasGithub={hasGithub}
+        github={project.github}
+      />
+    </>
+  );
+}
+
+/* ── Shared sub-components ───────────────────────────────────────────────── */
+
+function ProjectImage({ src, alt, hovered, hasGallery, galleryCount, onOpenGallery, aspectRatio, featured }) {
+  return (
+    <div style={{
+      position: 'relative',
+      width: '100%',
+      aspectRatio,
+      borderRadius: featured ? 14 : 10,
+      overflow: 'hidden',
+      background: 'var(--color-project-surface)',
+      marginBottom: 'clamp(18px, 2.5vw, 28px)',
+    }}>
+      <img
+        src={src}
+        alt={`${alt} project screenshot`}
+        loading="lazy"
+        width="1280"
+        height={featured ? 720 : 560}
+        style={{
+          width: '100%', height: '100%',
+          objectFit: 'cover', display: 'block',
+          transition: 'transform 400ms ease',
+          transform: hovered ? 'scale(1.025)' : 'scale(1)',
+        }}
+      />
+      {hasGallery && (
+        <button
+          onClick={onOpenGallery}
+          style={{
+            position: 'absolute', bottom: 12, right: 12,
+            height: 30, padding: '0 12px',
+            background: 'rgba(17,17,17,0.70)',
+            backdropFilter: 'blur(8px)',
+            color: '#fff', border: 'none',
+            borderRadius: 999,
+            fontSize: 11, fontWeight: 600,
+            fontFamily: 'var(--font-body)',
+            display: 'flex', alignItems: 'center', gap: 5,
+            transition: 'background 200ms ease',
+          }}
+          onMouseEnter={e => { e.currentTarget.style.background = 'rgba(17,17,17,0.9)'; }}
+          onMouseLeave={e => { e.currentTarget.style.background = 'rgba(17,17,17,0.70)'; }}
+          aria-label={`View all ${(galleryCount ?? 0) + 1} screenshots`}
+        >
+          {String.fromCodePoint(0x229E)} {(galleryCount ?? 0) + 1} screenshots
+        </button>
       )}
     </div>
   );
 }
 
-function AccordionItem({ project, index, isOpen, onToggle }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-60px' });
-  const { isMobile } = useWindowSize();
-
+function TechAndCTA({ technologies, primaryLink, primaryLabel, hasLive, hasGithub, github }) {
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 16 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={t.stagger(index, 0)}
-    >
-      {/* Divider top */}
-      <div style={{ height: 1, background: 'var(--color-divider)' }} />
+    <>
+      <div style={{ marginTop: 'clamp(16px, 2vw, 24px)' }}>
+        <p style={{
+          fontSize: 10, fontWeight: 600,
+          color: 'var(--color-muted)',
+          letterSpacing: '0.1em', textTransform: 'uppercase',
+          marginBottom: 8,
+        }}>
+          Technology
+        </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {technologies.map(tech => (
+            <span key={tech} className="tag-pill">{tech}</span>
+          ))}
+        </div>
+      </div>
 
-      <AnimatePresence initial={false}>
-        {isOpen ? (
-          <motion.div
-            key="open"
-            initial={{ opacity: 0, scaleY: 0.96, originY: 0 }}
-            animate={{ opacity: 1, scaleY: 1 }}
-            exit={{ opacity: 0, scaleY: 0.96 }}
-            transition={t.fast}
-            style={{
-              background: 'var(--color-primary)',
-              borderRadius: isMobile ? 16 : 20,
-              padding: isMobile ? '20px 16px' : 'clamp(24px, 4vw, 36px)',
-              margin: '10px 0',
-            }}
-            data-dark-bg="true"
+      <div style={{
+        marginTop: 'clamp(18px, 2.5vw, 28px)',
+        paddingTop: 'clamp(14px, 2vw, 20px)',
+        borderTop: '1px solid var(--color-divider)',
+        display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center',
+      }}>
+        {primaryLink && (
+          <a
+            href={primaryLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary"
+            style={{ fontSize: 13, height: 42 }}
           >
-            {/* Top row — meta + close */}
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20 }}>
-              <p style={{
-                fontSize: 11, fontWeight: 600, letterSpacing: '0.12em',
-                textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)',
-                fontFamily: 'var(--font-body)',
-              }}>
-                {project.number} · {project.tagline}
-              </p>
-              <button
-                onClick={onToggle}
-                aria-label="Close project"
-                style={{
-                  width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
-                  border: '1px solid rgba(255,255,255,0.25)',
-                  background: 'transparent', color: '#FFFFFF',
-                  fontSize: 20, lineHeight: 1,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  transition: 'background 200ms ease',
-                }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.12)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-              >
-                ×
-              </button>
-            </div>
-
-            {/* Two-column layout: info left, slideshow right — stacks on mobile */}
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: (!isMobile && project.images?.length > 0) ? '1fr clamp(200px, 40%, 460px)' : '1fr',
-              gap: isMobile ? 20 : 'clamp(20px, 4vw, 40px)',
-              alignItems: 'start',
-            }}>
-              {/* Left — content */}
-              <div>
-                <h3 style={{
-                  fontFamily: 'var(--font-heading)',
-                  fontSize: isMobile ? 'clamp(20px, 6vw, 28px)' : 'clamp(22px, 3.5vw, 38px)',
-                  fontWeight: 800,
-                  color: '#FFFFFF',
-                  lineHeight: 1.1,
-                  letterSpacing: '-0.02em',
-                  marginBottom: 14,
-                }}>
-                  {project.title}
-                </h3>
-                <p style={{
-                  fontFamily: 'var(--font-body)',
-                  fontSize: 14,
-                  lineHeight: 1.8,
-                  color: 'rgba(255,255,255,0.65)',
-                  marginBottom: 24,
-                }}>
-                  {project.description}
-                </p>
-
-                {/* Tech pills */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 28 }}>
-                  {project.tech.map(t => (
-                    <span key={t} style={{
-                      height: 28, padding: '0 12px',
-                      background: 'rgba(255,255,255,0.1)',
-                      border: '1px solid rgba(255,255,255,0.15)',
-                      borderRadius: 999,
-                      fontSize: 12, fontWeight: 500,
-                      color: 'rgba(255,255,255,0.75)',
-                      fontFamily: 'var(--font-body)',
-                      display: 'inline-flex', alignItems: 'center',
-                    }}>
-                      {t}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Repo / Live link */}
-                <a
-                  href={project.linkType === 'live' ? project.liveUrl : project.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 8,
-                    height: 44, padding: '0 20px',
-                    background: '#FFFFFF',
-                    borderRadius: 999,
-                    fontSize: 13, fontWeight: 600,
-                    color: 'var(--color-primary)',
-                    fontFamily: 'var(--font-body)',
-                    textDecoration: 'none',
-                    transition: 'opacity 200ms ease',
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.opacity = '0.85'}
-                  onMouseLeave={e => e.currentTarget.style.opacity = '1'}
-                >
-                  {project.linkLabel ?? 'View Source'} ↗
-                </a>
-              </div>
-
-              {/* Right — glass slideshow */}
-              {project.images?.length > 0 && (
-                <Slideshow images={project.images} title={project.title} isMobile={isMobile} />
-              )}
-            </div>
-          </motion.div>
-        ) : (
-          <motion.button
-            key="closed"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ ...t.fast, duration: 0.2 }}
-            onClick={onToggle}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: 'clamp(18px, 3vw, 28px) 0',
-              background: 'none',
-              border: 'none',
-              textAlign: 'left',
-              gap: 16,
-            }}
-            aria-label={`Expand project: ${project.title}`}
-          >
-            <span style={{
-              fontFamily: 'var(--font-heading)',
-              fontSize: 'clamp(20px, 3.5vw, 36px)',
-              fontWeight: 800,
-              color: 'var(--color-primary)',
-              letterSpacing: '-0.02em',
-              lineHeight: 1,
-            }}>
-              {project.title.toUpperCase()}
-            </span>
-            <span style={{
-              fontSize: 'clamp(18px, 2vw, 24px)',
-              color: 'var(--color-muted)',
-              flexShrink: 0,
-            }}>
-              ↗
-            </span>
-          </motion.button>
+            {primaryLabel}
+          </a>
         )}
-      </AnimatePresence>
-    </motion.div>
+        {hasLive && hasGithub && (
+          <a
+            href={github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-outline"
+            style={{ fontSize: 13, height: 42 }}
+          >
+            Source Code ↗
+          </a>
+        )}
+      </div>
+    </>
+  );
+}
+
+function StatusBadge({ status, type }) {
+  const colorMap = {
+    client:      { bg: 'rgba(16,185,129,0.08)',  color: '#059669', border: 'rgba(16,185,129,0.2)' },
+    independent: { bg: 'rgba(99,102,241,0.08)',  color: '#4F46E5', border: 'rgba(99,102,241,0.2)' },
+    academic:    { bg: 'rgba(245,158,11,0.08)',  color: '#D97706', border: 'rgba(245,158,11,0.2)' },
+    uiux:        { bg: 'rgba(236,72,153,0.08)',  color: '#DB2777', border: 'rgba(236,72,153,0.2)' },
+  };
+  const s = colorMap[type] ?? colorMap.academic;
+  return (
+    <span style={{
+      fontSize: 10, fontWeight: 600,
+      color: s.color, background: s.bg,
+      border: `1px solid ${s.border}`,
+      borderRadius: 999, padding: '2px 8px',
+      whiteSpace: 'nowrap',
+    }}>
+      {status}
+    </span>
+  );
+}
+
+function InfoBlock({ label, value }) {
+  return (
+    <div>
+      <p style={{
+        fontSize: 10, fontWeight: 600,
+        color: 'var(--color-muted)',
+        letterSpacing: '0.1em', textTransform: 'uppercase',
+        marginBottom: 4,
+      }}>
+        {label}
+      </p>
+      <p style={{
+        fontSize: 'clamp(13px, 1.2vw, 14px)',
+        fontWeight: 500, color: 'var(--color-primary)',
+        lineHeight: 1.4,
+      }}>
+        {value}
+      </p>
+    </div>
+  );
+}
+
+function NarrativeBlock({ label, text }) {
+  if (!text) return null;
+  return (
+    <div>
+      <p style={{
+        fontSize: 10, fontWeight: 600,
+        color: 'var(--color-muted)',
+        letterSpacing: '0.1em', textTransform: 'uppercase',
+        marginBottom: 5,
+      }}>
+        {label}
+      </p>
+      <p style={{
+        fontSize: 'clamp(12px, 1.2vw, 14px)',
+        lineHeight: 1.75, color: 'var(--color-secondary)',
+        maxWidth: 680,
+      }}>
+        {text}
+      </p>
+    </div>
+  );
+}
+
+function Divider() {
+  return (
+    <span style={{
+      width: 1, height: 11,
+      background: 'var(--color-divider)',
+      display: 'inline-block', flexShrink: 0,
+    }} />
   );
 }
