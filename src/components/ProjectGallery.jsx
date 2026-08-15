@@ -65,7 +65,7 @@ export default function ProjectGallery({ title, cover, images, onClose }) {
               Gallery
             </p>
             <p style={{ fontSize: 15, fontWeight: 600, color: '#fff' }}>
-              {title} <span style={{ color: 'rgba(255,255,255,0.4)', fontWeight: 400 }}>— {current + 1} / {allImages.length}</span>
+              {title} <span style={{ color: 'rgba(255,255,255,0.4)', fontWeight: 400 }}>{current + 1} / {allImages.length}</span>
             </p>
           </div>
           <button
